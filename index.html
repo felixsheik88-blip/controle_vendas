@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Controle de Estoque</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#f4f4f4;
+    padding:20px;
+}
+
+.container{
+    max-width:900px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,0.2);
+}
+
+h1{
+    text-align:center;
+    color:#d63384;
+}
+
+input{
+    width:100%;
+    padding:10px;
+    margin:5px 0;
+    box-sizing:border-box;
+}
+
+button{
+    background:#28a745;
+    color:white;
+    border:none;
+    padding:10px 20px;
+    cursor:pointer;
+    border-radius:5px;
+    margin:5px;
+}
+
+button:hover{
+    background:#218838;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+
+table, th, td{
+    border:1px solid #ccc;
+}
+
+th, td{
+    padding:10px;
+    text-align:center;
+}
+
+th{
+    background:#007bff;
+    color:white;
+}
+
+.apagar-btn{
+    background:#dc3545;
+    color:white;
+}
+
+.apagar-btn:hover{
+    background:#c82333;
+}
+
+.atualizar-btn{
+    background:#ffc107;
+    color:black;
+}
+
+.atualizar-btn:hover{
+    background:#e0a800;
+}
+
+.total-geral{
+    margin-top:20px;
+    font-size:18px;
+    font-weight:bold;
+    color:green;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Controle de Estoque - Shein</h1>
+
+    <label>Nome do Produto</label>
+    <input type="text" id="produto">
+
+    <label>Quantidade</label>
+    <input type="number" id="quantidade">
+
+    <label>Preço Unitário (MZN)</label>
+    <input type="number" id="preco">
+
+    <br><br>
+    <button onclick="adicionarProduto()">Adicionar Produto</button>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Produto</th>
+                <th>Quantidade</th>
+                <th>Preço Unitário (MZN)</th>
+                <th>Total (MZN)</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody id="tabelaEstoque"></tbody>
+    </table>
+
+    <div class="total-geral">
+        Valor Total em Estoque: <span id="valorTotal">0</span> MZN
+    </div>
+</div>
+
+<script>
+let valorTotal = 0;
+
+function adicionarProduto(){
+    let produto = document.getElementById("produto").value;
+    let quantidade = parseInt(document.getElementById("quantidade").value);
+    let preco = parseFloat(document.getElementById("preco").value);
+
+    if(produto === "" || isNaN(quantidade) || isNaN(preco)){
+        alert("Preencha todos os campos!");
+        return;
+    }
+
+    let total = quantidade * preco;
+
+    let tabela = document.getElementById("tabelaEstoque");
+    let novaLinha = document.createElement("tr");
+
+    novaLinha.innerHTML = `
+        <td>${produto}</td>
+        <td>${quantidade}</td>
+        <td>${preco} MZN</td>
+        <td>${total} MZN</td>
+        <td>
+            <button class="atualizar-btn" onclick="atualizarQuantidade(this, ${preco})">Atualizar</button>
+            <button class="apagar-btn" onclick="apagarProduto(this, ${total})">Apagar</button>
+        </td>
+    `;
+
+    tabela.appendChild(novaLinha);
+
+    valorTotal += total;
+    document.getElementById("valorTotal").innerText = valorTotal;
+
+    document.getElementById("produto").value = "";
+    document.getElementById("quantidade").value = "";
+    document.getElementById("preco").value = "";
+}
+
+function apagarProduto(botao, valor){
+    let linha = botao.parentNode.parentNode;
+    linha.remove();
+    valorTotal -= valor;
+    document.getElementById("valorTotal").innerText = valorTotal;
+}
+
+function atualizarQuantidade(botao, preco){
+    let novaQtd = prompt("Digite a nova quantidade:");
+    if(novaQtd !== null && !isNaN(parseInt(novaQtd))){
+        let qtd = parseInt(novaQtd);
+        let total = qtd * preco;
+        botao.parentNode.parentNode.cells[1].innerText = qtd;
+        botao.parentNode.parentNode.cells[3].innerText = total + " MZN";
+
+        // recalcular o total geral
+        recalcularTotal();
+    }
+}
+
+function recalcularTotal(){
+    valorTotal = 0;
+    let linhas = document.querySelectorAll("#tabelaEstoque tr");
+    linhas.forEach(linha => {
+        let valor = linha.cells[3].innerText.replace(" MZN","");
+        valorTotal += parseFloat(valor);
+    });
+    document.getElementById("valorTotal").innerText = valorTotal;
+}
+</script>
+
+</body>
+</html>
